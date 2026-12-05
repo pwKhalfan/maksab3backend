@@ -8723,4 +8723,9 @@
   'Limit for same user must be greater than zero' => 'Limit for same user must be greater than zero',
   'Discount must be greater than zero' => 'Discount must be greater than zero',
   'A vehicle category sets the delivery range, weight and package sizes a delivery man can take, and routes orders to the right riders.' => 'A vehicle category sets the delivery range, weight and package sizes a delivery man can take, and routes orders to the right riders.',
+  'Offer not found' => 'Offer not found',
+  'Bundle Item' => 'Bundle Item',
+  'Create Bundle' => 'Create Bundle',
+  'is_no_longer_available' => 'Is no longer available',
+  'Create BOGO Offer' => 'Create BOGO Offer',
 );

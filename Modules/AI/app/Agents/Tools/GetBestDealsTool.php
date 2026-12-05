@@ -84,8 +84,8 @@ class GetBestDealsTool implements Tool
 
         $discountedPrice = $discount > 0
             ? ($discountType === 'percent'
-                ? round($price - $price * $discount / 100, 2)
-                : round($price - $discount, 2))
+                ? round($price - $price * $discount / 100, (int) config('round_up_to_digit', 2))
+                : round($price - $discount, (int) config('round_up_to_digit', 2)))
             : $price;
 
         $discountLabel = $discount > 0

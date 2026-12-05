@@ -495,10 +495,10 @@ class Helpers
         if ($product->variations && is_array(json_decode($product['variations'], true))) {
             foreach (json_decode($product->variations) as $key => $variation) {
                 if ($lowest_price > $variation->price) {
-                    $lowest_price = round($variation->price, 2);
+                    $lowest_price = round($variation->price, (int) config('round_up_to_digit', 2));
                 }
                 if ($highest_price < $variation->price) {
-                    $highest_price = round($variation->price, 2);
+                    $highest_price = round($variation->price, (int) config('round_up_to_digit', 2));
                 }
             }
         }

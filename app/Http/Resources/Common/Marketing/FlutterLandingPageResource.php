@@ -10,7 +10,7 @@ class FlutterLandingPageResource extends BaseResource
 {
     public function toArray(Request $request): array
     {
-        $awsBaseUrl = rtrim(config('filesystems.disks.s3.url') ?? '', '/') . '/' . ltrim(config('filesystems.disks.s3.bucket') . '/');
+        $awsBaseUrl = rtrim(\Illuminate\Support\Facades\Storage::disk('s3')->url(''), '/') . '/';
 
         return array_merge(parent::toArray($request), [
             'base_urls' => [

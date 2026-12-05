@@ -18,7 +18,7 @@ class ItemOfferResource extends ItemListResource
         $reduction = $this->storeWideRunning($store) ? 0.0 : (float) ($discount['discount_amount'] ?? 0);
 
         return array_merge(parent::toArray($request), [
-            'discounted_price' => max(0, round((float) $item->price - $reduction, 2)),
+            'discounted_price' => max(0, round((float) $item->price - $reduction, (int) config('round_up_to_digit', 2))),
             'discount_type' => $discount['original_discount_type'] ?? $item->discount_type,
             'store_image' => $store?->logo_full_url,
             'wishlist' => (int) ($item->is_wishlisted ?? 0),

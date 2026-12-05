@@ -303,9 +303,9 @@ trait CheckoutSummaryTrait
             // rather than the `minimum_shipping_charge` the fee is really floored at, so it would
             // report a number this order is not held to.
             'min_delivery_charge' => round((float) data_get($fee, 'floor', 0), $rounding),
-            'surge_amount' => round($surgeAmount, 2),
+            'surge_amount' => round($surgeAmount, (int) config('round_up_to_digit', 2)),
             'free_delivery_by' => $freeDeliveryBy,
-            'pro_customer_savings' => round($proSavings, 2),
+            'pro_customer_savings' => round($proSavings, (int) config('round_up_to_digit', 2)),
             'vehicle_id' => data_get($fee, 'vehicle_id'),
         ];
     }

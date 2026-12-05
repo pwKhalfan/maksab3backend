@@ -1101,7 +1101,7 @@ class StoreService extends BaseService
             'name' => $item->name,
             'image_full_url' => $item->image_full_url,
             'price' => $price,
-            'discounted_price' => max(0, round($price - (float) ($discount['discount_amount'] ?? 0), 2)),
+            'discounted_price' => max(0, round($price - (float) ($discount['discount_amount'] ?? 0), (int) config('round_up_to_digit', 2))),
             'discount' => (float) ($discount['discount_percentage'] ?? 0),
             'discount_type' => $discount['original_discount_type'] ?? $item->discount_type,
         ];
@@ -1803,7 +1803,7 @@ class StoreService extends BaseService
             $store->top_items = $items->map(function ($item) use ($store) {
                 $discountData = Helpers::product_discount_calculate($item, $item->price, $store, true);
                 $price = (float) $item->price;
-                $discounted = max(0, round($price - (float) ($discountData['discount_amount'] ?? 0), 2));
+                $discounted = max(0, round($price - (float) ($discountData['discount_amount'] ?? 0), (int) config('round_up_to_digit', 2)));
 
                 return [
                     'id' => (int) $item->id,

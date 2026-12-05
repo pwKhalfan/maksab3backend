@@ -50,7 +50,7 @@ class MonthlySubscriptionResource extends BaseResource
         }
 
         $payload['items'] = $rows;
-        $payload['total_amount'] = round(array_sum(array_column($rows, 'line_total')), 2);
+        $payload['total_amount'] = round(array_sum(array_column($rows, 'line_total')), (int) config('round_up_to_digit', 2));
 
         return $payload;
     }

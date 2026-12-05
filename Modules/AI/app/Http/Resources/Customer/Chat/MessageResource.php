@@ -46,7 +46,7 @@ class MessageResource extends BaseResource
             }
 
             $storeId = (int) ($row['store_id'] ?? 0);
-            $lineTotal = round((float) ($row['line_total'] ?? 0), 2);
+            $lineTotal = round((float) ($row['line_total'] ?? 0), (int) config('round_up_to_digit', 2));
 
             $stores[$storeId] ??= [
                 'store_id' => $storeId,
@@ -66,7 +66,7 @@ class MessageResource extends BaseResource
                 'unit_price' => (float) ($row['unit_price'] ?? 0),
                 'line_total' => $lineTotal,
             ];
-            $stores[$storeId]['store_subtotal'] = round($stores[$storeId]['store_subtotal'] + $lineTotal, 2);
+            $stores[$storeId]['store_subtotal'] = round($stores[$storeId]['store_subtotal'] + $lineTotal, (int) config('round_up_to_digit', 2));
 
             $grandTotal += $lineTotal;
             $totalItems++;
@@ -74,7 +74,7 @@ class MessageResource extends BaseResource
 
         return [
             'stores' => array_values($stores),
-            'grand_total' => round($grandTotal, 2),
+            'grand_total' => round($grandTotal, (int) config('round_up_to_digit', 2)),
             'total_items' => $totalItems,
         ];
     }

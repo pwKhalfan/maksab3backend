@@ -136,8 +136,8 @@ class RemoveFromCartTool implements Tool
                 $discType = (string) $itm->getAttribute('discount_type');
                 if ($disc > 0) {
                     $unit = $discType === 'percent'
-                        ? round($unit - $unit * $disc / 100, 2)
-                        : round($unit - $disc, 2);
+                        ? round($unit - $unit * $disc / 100, (int) config('round_up_to_digit', 2))
+                        : round($unit - $disc, (int) config('round_up_to_digit', 2));
                 }
             }
             $sid = (int) ($row->getAttribute('store_id') ?? $itm?->getAttribute('store_id') ?? 0);
@@ -151,7 +151,7 @@ class RemoveFromCartTool implements Tool
                 'image_full_url' => $itm?->image_full_url,
                 'quantity'       => $qty,
                 'unit_price'     => $unit,
-                'line_total'     => round($unit * $qty, 2),
+                'line_total'     => round($unit * $qty, (int) config('round_up_to_digit', 2)),
             ];
         }
         $this->context->addCartItems($data);

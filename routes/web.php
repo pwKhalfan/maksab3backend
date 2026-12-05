@@ -26,7 +26,6 @@ use App\Http\Controllers\{
 };
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Artisan;
 
 /*
 |--------------------------------------------------------------------------
@@ -194,12 +193,6 @@ Route::prefix('payment')->group(function () {
     });
 });
 }
-Route::get('/test', function () {
-Artisan::call('optimize:clear');
-$homeRoute = app('router')->getRoutes()->getByName('home');
-});
-Route::get('module-test', function () {
-});
 Route::prefix('vendor')->name('restaurant.')->group(function () {
     Route::controller(VendorController::class)->group(function () {
         Route::get('apply', 'create')->name('create');

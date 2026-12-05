@@ -1,11 +1,11 @@
 {
-    "Gateways": true,
-    "Rental": true,
-    "Controller": true,
+    "Gateways": false,
+    "Rental": false,
+    "Controller": false,
     "TaxModule": true,
     "AI": true,
-    "RideShare": true,
+    "RideShare": false,
     "ReelsModule": true,
-    "Builder": true,
-    "Service": true
+    "Builder": false,
+    "Service": false
 }
