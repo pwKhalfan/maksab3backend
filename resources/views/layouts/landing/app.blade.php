@@ -27,7 +27,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;900&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
 
     <link rel="stylesheet" href="{{ asset('public/assets/landing/css/bootstrap.min.css') }}" />
     <link rel="stylesheet" href="{{ asset('public/assets/landing/css/odometer.css') }}" />
@@ -103,7 +103,7 @@
                 @if ($lang)
                 <div class="lang-sw" id="langSw">
                     <div class="lang-current" onclick="document.getElementById('langSw').classList.toggle('open')">
-                        &#x1F310;
+                        <svg class="lang-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
                         @foreach($lang as $data)
                             @if($data['code']==$local)
                                 <span>{{ strtoupper($data['code']) }}</span>
@@ -134,20 +134,20 @@
                     <button class="btn-join">{{ translate('Join us') }} <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2.5 3.75L5 6.25L7.5 3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
                     <div class="join-dd">
                         @if (isset($toggle_store_registration) && $toggle_store_registration)
-                        <a href="{{ route('restaurant.create') }}" class="{{ Request::is('vendor*') ? 'active' : '' }}">
-                            <span class="ji" style="background:rgba(255,107,0,.1);color:#FF6B00;">&#x1F3EA;</span>
+                        <a href="{{ route('restaurant.create') }}" class="{{ Request::is('vendor-registration*') ? 'active' : '' }}">
+                            <span class="ji" style="background:rgba(255,107,0,.1);color:#FF6B00;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v1a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/><path d="M10 21v-5h4v5"/></svg></span>
                             {{ translate('messages.Vendor registration') }}
                         </a>
                         @endif
                         @if (isset($toggle_dm_registration) && $toggle_dm_registration)
                         <a href="{{ route('deliveryman.create') }}" class="{{ Request::is('deliveryman*') ? 'active' : '' }}">
-                            <span class="ji" style="background:rgba(0,190,101,.1);color:#00BE65;">&#x1F6F5;</span>
+                            <span class="ji" style="background:rgba(0,190,101,.1);color:#00BE65;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h2l3 11.5"/><path d="M5.5 17.5 9 11h6l-3 6.5"/></svg></span>
                             {{ translate('Deliveryman registration') }}
                         </a>
                         @endif
                         @if (isset($toggle_rider_registration) && $toggle_rider_registration)
                         <a href="{{ route('rider.create') }}" class="{{ Request::is('rider*') ? 'active' : '' }}">
-                            <span class="ji" style="background:rgba(0,121,227,.1);color:#0079E3;">&#x1F697;</span>
+                            <span class="ji" style="background:rgba(0,121,227,.1);color:#0079E3;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2-4H7L5 10l-2.5 1.1C1.7 11.3 1 12.1 1 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span>
                             {{ translate('Rider registration') }}
                         </a>
                         @endif
@@ -237,9 +237,9 @@
                 <div>
                     <h5>{{translate('Contact us')}}</h5>
                     <div class="f-contact">
-                        <a href="#">&#x1F4CD; {{ \App\CentralLogics\Helpers::get_settings('address') }}</a>
-                        <a href="mailto:{{ \App\CentralLogics\Helpers::get_settings('email_address') }}">&#x2709;&#xFE0F; {{ \App\CentralLogics\Helpers::get_settings('email_address') }}</a>
-                        <a href="tel:{{ \App\CentralLogics\Helpers::get_settings('phone') }}">&#x1F4DE; {{ \App\CentralLogics\Helpers::get_settings('phone') }}</a>
+                        <a href="#"><span class="fc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span> {{ \App\CentralLogics\Helpers::get_settings('address') }}</a>
+                        <a href="mailto:{{ \App\CentralLogics\Helpers::get_settings('email_address') }}"><span class="fc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 6"/></svg></span> {{ \App\CentralLogics\Helpers::get_settings('email_address') }}</a>
+                        <a href="tel:{{ \App\CentralLogics\Helpers::get_settings('phone') }}"><span class="fc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span> <span dir="ltr">{{ \App\CentralLogics\Helpers::get_settings('phone') }}</span></a>
                     </div>
                 </div>
             </div>
@@ -292,6 +292,33 @@
         function closeMobile(){document.getElementById('mobileMenu').classList.remove('open')}
 
         document.addEventListener('click',e=>{const sw=document.getElementById('langSw');if(sw&&!sw.contains(e.target))sw.classList.remove('open')})
+
+        // The header gains a border and shadow once the page scrolls under it
+        (function(){
+            const nav=document.querySelector('.main-nav');
+            if(!nav)return;
+            const sync=()=>nav.classList.toggle('is-scrolled',window.scrollY>8);
+            sync();
+            window.addEventListener('scroll',sync,{passive:true});
+        })();
+
+        // Sections fade up as they enter the viewport; card rows stagger their children
+        (function(){
+            if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+            const blocks=document.querySelectorAll('.sec-header, .earn-top, .zone-banner, .refer-card, .cta-box, .stats-note, .content-card, .contact-form-card, .reg-card, #reg-form-div, .newsletter-area');
+            const rows=document.querySelectorAll('.feat-grid, .earn-grid, .sp-track, .stats-grid, .test-grid, .contact-info, .footer-grid');
+            blocks.forEach(el=>el.setAttribute('data-reveal',''));
+            rows.forEach(el=>{el.setAttribute('data-reveal-stagger','');Array.from(el.children).forEach((c,i)=>c.style.setProperty('--i',Math.min(i,6)))});
+            const io=new IntersectionObserver(entries=>entries.forEach(e=>{
+                if(!e.isIntersecting)return;
+                const el=e.target;
+                el.classList.add('is-in');
+                io.unobserve(el);
+                if(el.hasAttribute('data-reveal-stagger'))setTimeout(()=>el.removeAttribute('data-reveal-stagger'),1200);
+            }),{rootMargin:'0px 0px -8% 0px',threshold:.08});
+            document.querySelectorAll('[data-reveal],[data-reveal-stagger]').forEach(el=>io.observe(el));
+            document.documentElement.classList.add('reveal-ready');
+        })();
     </script>
 
     <script>

@@ -193,7 +193,8 @@ Route::prefix('payment')->group(function () {
     });
 });
 }
-Route::prefix('vendor')->name('restaurant.')->group(function () {
+// Not "vendor": the web server denies /vendor/ to keep Composer's directory private.
+Route::prefix('vendor-registration')->name('restaurant.')->group(function () {
     Route::controller(VendorController::class)->group(function () {
         Route::get('apply', 'create')->name('create');
         Route::post('apply', 'store')->name('store');

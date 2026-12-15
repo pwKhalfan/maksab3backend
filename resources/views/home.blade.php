@@ -5,10 +5,10 @@
 
     <section class="hero">
         <div class="container">
-            <h1>{!! \App\CentralLogics\Helpers::highlight($landing_data['fixed_header_title']) !!}</h1>
             <div class="hero-logo">
                 <img class="onerror-image" data-onerror-image="{{ asset('public/assets/admin/img/160x160/img2.jpg') }}" src="{{ \App\CentralLogics\Helpers::logoFullUrl()}}" alt="">
             </div>
+            <h1>{!! \App\CentralLogics\Helpers::highlight($landing_data['fixed_header_title']) !!}</h1>
             <p>{!! \App\CentralLogics\Helpers::highlight($landing_data['fixed_header_sub_title']) !!}</p>
             @php($toggle_store_registration_hero = \App\CentralLogics\Helpers::get_business_settings('toggle_store_registration'))
             @php($toggle_dm_registration_hero = \App\CentralLogics\Helpers::get_business_settings('toggle_dm_registration'))
@@ -36,9 +36,6 @@
                 @endif
             </div>
         </div>
-        <div class="hero-illustration">
-            @include('layouts.landing._hero-illustration')
-        </div>
     </section>
 
     @php($modules = \App\CentralLogics\Helpers::modules_list()->where('status', 1))
@@ -52,7 +49,7 @@
             <div class="slider-wrap svc-slider-wrap">
                 <div class="svc-icons">
                     @foreach ($modules as $key => $item)
-                    <button class="svc-icon-btn {{ $key == 0 ? 'active' : '' }}" data-svc="svc-{{ $key }}">
+                    <button class="svc-icon-btn {{ $loop->first ? 'active' : '' }}" data-svc="svc-{{ $key }}">
                         <span class="ico"><img class="onerror-image" data-onerror-image="{{ asset('public/assets/admin/img/100x100/2.png') }}" src="{{ $item['icon_full_url'] ?? asset('public/assets/admin/img/100x100/2.png') }}" alt="{{ $item->module_name }}" /></span>
                         <span class="lbl">{{ translate("messages.{$item->module_name}") }}</span>
                     </button>
@@ -65,7 +62,7 @@
             </div>
             <div class="svc-panels">
                 @foreach ($modules as $key => $item)
-                <div class="svc-panel {{ $key == 0 ? 'active' : '' }}" data-panel="svc-{{ $key }}">
+                <div class="svc-panel {{ $loop->first ? 'active' : '' }}" data-panel="svc-{{ $key }}">
                     <div class="svc-text">
                         <div class="venture-content-box">
                             {!! $item->description ?? '' !!}

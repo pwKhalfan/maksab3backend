@@ -96,7 +96,7 @@
         <div class="tps-note tps-note--info mb-3">
             <i class="tio-info"></i>
             <div>
-                {{ translate('Each purchase code activates one domain. Flipping a switch only stages it — press Save.') }}
+                {{ translate('Each purchase code activates one domain. Flipping a switch saves it once the licence is filled in.') }}
             </div>
         </div>
 
@@ -303,10 +303,24 @@
 
         /*
          * .dynamic-checkbox-toggle only flips the box after the confirm modal, so
-         * "change" is the point where the admin still has to reach Save.
+         * "change" is the confirmed choice. With the licence filled in it is saved
+         * straight away — a staged switch was lost on refresh. Without it, the
+         * panel opens on the first empty field so the admin can finish and Save.
          */
         $(document).on('change', '.adn .dynamic-checkbox-toggle', function () {
-            adnTogglePanel($(this).closest('.adn-card').find('.adn-disclose'), true);
+            const $card = $(this).closest('.adn-card');
+            const form = $card.find('form')[0];
+            const $empty = $card.find('input[required]').filter(function () {
+                return !$(this).val().trim();
+            });
+
+            if (!$empty.length && {{ getEnvMode() == 'demo' ? 'false' : 'true' }}) {
+                form.submit();
+                return;
+            }
+
+            adnTogglePanel($card.find('.adn-disclose'), true);
+            $empty.first().trigger('focus');
         });
     </script>
 @endpush
