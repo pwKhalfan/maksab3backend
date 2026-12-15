@@ -1,0 +1,236 @@
+LARAVEL REVERB (WEBSOCKET) SETUP — cPanel/WHM SERVER
+=====================================================
+
+Instructions for Claude running on the production server.
+
+GOAL
+----
+Run Laravel Reverb for the Maksab backend so the mobile apps connect to
+wss://socket.maksab.om on port 443. Apache (cPanel) terminates SSL and
+proxies to Reverb on 127.0.0.1:6001. Reverb runs as a systemd service.
+
+KNOWN FACTS
+-----------
+- Server: cPanel/WHM, Apache (EasyApache 4), root access is available.
+- cPanel user: maksabom
+- Project path: /home/maksabom/v3.maksab.om   (verify it contains `artisan`)
+- WebSocket domain: socket.maksab.om
+- `php artisan reverb:start --port=6001 --debug` already starts fine as the
+  maksabom user, so the laravel/reverb package and .env are being read.
+
+RULES
+-----
+- Back up every file before editing it: cp FILE FILE.bak-$(date +%F-%H%M)
+- Never print or log the values of REVERB_APP_SECRET or other secrets.
+- Run `apachectl configtest` (or `httpd -t`) before restarting Apache. If it
+  fails, restore the backup and stop. Do not restart a broken config.
+- If something does not match these assumptions (wrong path, missing domain,
+  a module you cannot enable), stop and report instead of improvising.
+- Run artisan commands as maksabom, not as root:
+    su - maksabom -s /bin/bash -c "cd /home/maksabom/v3.maksab.om && php artisan ..."
+  (Running as root would create root-owned cache/log files.)
+
+
+STEP 0 — CHECKS
+---------------
+  whoami                                   # must be root
+  ls /home/maksabom/v3.maksab.om/artisan
+  su - maksabom -s /bin/bash -c "which php; php -v"
+  grep -n "laravel/reverb" /home/maksabom/v3.maksab.om/composer.json
+  httpd -M 2>/dev/null | grep -E "proxy_module|proxy_http|proxy_wstunnel|rewrite"
+  ss -ltnp | grep 6001 || echo "6001 free"
+
+Write down the PHP path from `which php`. It is used in step 5 as <PHP_PATH>.
+If something is already listening on 6001, find out what it is
+(e.g. a manual `reverb:start` still running) and stop it first.
+
+
+STEP 1 — .env
+-------------
+File: /home/maksabom/v3.maksab.om/.env  (back it up first)
+
+Set these keys, replacing the line if the key exists and adding it if not:
+
+  BROADCAST_DRIVER=reverb
+  REVERB_HOST=socket.maksab.om
+  REVERB_PORT=443
+  REVERB_SCHEME=https
+  REVERB_SERVER_HOST=127.0.0.1
+  REVERB_SERVER_PORT=6001
+  PUSHER_APP_KEY="${REVERB_APP_KEY}"
+  PUSHER_SCHEME=https
+
+If REVERB_APP_KEY or REVERB_APP_SECRET is still the default "6ammart"
+(or empty), replace each one with its own random value:
+  openssl rand -hex 16
+Also set REVERB_APP_ID=maksab if it is still 6ammart.
+
+Do NOT set REVERB_TLS_CERT or REVERB_TLS_KEY. Apache handles SSL. If they
+exist, remove them.
+
+Then:
+  su - maksabom -s /bin/bash -c "cd /home/maksabom/v3.maksab.om && php artisan config:clear"
+
+Note: if config/reverb.php on the server has 'tls' => array_filter([...
+REVERB_TLS_CERT ... ]), that is expected. With those env vars unset it does
+nothing.
+
+
+STEP 2 — SUBDOMAIN + SSL
+------------------------
+Check that socket.maksab.om exists as a domain on the maksabom account:
+  grep -r "socket.maksab.om" /var/cpanel/userdata/maksabom/ | head
+
+If it is missing, create it:
+  uapi --user=maksabom SubDomain addsubdomain domain=socket rootdomain=maksab.om dir=public_html/socket
+
+Check DNS resolves to this server:
+  dig +short socket.maksab.om
+  hostname -I
+
+Run AutoSSL for the user and confirm a valid certificate:
+  /usr/local/cpanel/bin/autossl_check --user=maksabom
+  ls /var/cpanel/userdata/maksabom/ | grep socket.maksab.om_SSL
+If no SSL vhost (socket.maksab.om_SSL) appears, stop and report. DNS is
+probably not pointing here yet.
+
+
+STEP 3 — APACHE MODULES
+-----------------------
+mod_proxy, mod_proxy_http, mod_proxy_wstunnel and mod_rewrite must be loaded
+(see STEP 0). If any are missing, install them through EasyApache 4:
+  dnf install -y ea-apache24-mod_proxy ea-apache24-mod_proxy_http ea-apache24-mod_proxy_wstunnel
+  (use yum on older systems)
+Then check again with `httpd -M`.
+
+
+STEP 4 — APACHE PROXY INCLUDE
+-----------------------------
+  mkdir -p /etc/apache2/conf.d/userdata/ssl/2_4/maksabom/socket.maksab.om
+  cat > /etc/apache2/conf.d/userdata/ssl/2_4/maksabom/socket.maksab.om/reverb.conf <<'EOF'
+ProxyPreserveHost On
+ProxyRequests Off
+RewriteEngine On
+RewriteCond %{HTTP:Upgrade} =websocket [NC]
+RewriteRule ^/?(.*) ws://127.0.0.1:6001/$1 [P,L]
+ProxyPass / http://127.0.0.1:6001/
+ProxyPassReverse / http://127.0.0.1:6001/
+EOF
+
+  /scripts/rebuildhttpdconf
+  apachectl configtest        # must say "Syntax OK"
+  /scripts/restartsrv_httpd
+
+Confirm the include is actually used:
+  grep -n "socket.maksab.om/\*" /etc/apache2/conf/httpd.conf
+(If the vhost uses a different path, e.g. ssl/2/ instead of ssl/2_4/, move
+the file to match and rebuild again.)
+
+
+STEP 5 — REVERB SYSTEMD SERVICE
+-------------------------------
+Replace <PHP_PATH> with the path from STEP 0.
+
+  cat > /etc/systemd/system/reverb.service <<'EOF'
+[Unit]
+Description=Laravel Reverb (Maksab)
+After=network.target
+
+[Service]
+User=maksabom
+Group=maksabom
+WorkingDirectory=/home/maksabom/v3.maksab.om
+ExecStart=<PHP_PATH> artisan reverb:start --host=127.0.0.1 --port=6001
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+  systemctl daemon-reload
+  systemctl enable --now reverb
+  systemctl status reverb --no-pager      # must be active (running)
+  ss -ltnp | grep 6001                    # must listen on 127.0.0.1:6001
+  journalctl -u reverb -n 30 --no-pager
+
+
+STEP 6 — QUEUE WORKER SERVICE
+-----------------------------
+Driver location updates dispatch DispatchDriverLocationJob onto the queue.
+First check whether a worker already runs:
+  ps aux | grep "queue:work" | grep -v grep
+  crontab -u maksabom -l | grep -i queue
+  grep "^QUEUE_CONNECTION" /home/maksabom/v3.maksab.om/.env
+
+If QUEUE_CONNECTION is "sync", or a worker already runs, skip this step.
+Otherwise:
+
+  cat > /etc/systemd/system/maksab-queue.service <<'EOF'
+[Unit]
+Description=Laravel queue worker (Maksab)
+After=network.target
+
+[Service]
+User=maksabom
+Group=maksabom
+WorkingDirectory=/home/maksabom/v3.maksab.om
+ExecStart=<PHP_PATH> artisan queue:work --sleep=3 --tries=3 --max-time=3600
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+  systemctl daemon-reload
+  systemctl enable --now maksab-queue
+  systemctl status maksab-queue --no-pager
+
+
+STEP 7 — VERIFY
+---------------
+Locally, straight to Reverb:
+  curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:6001/app/<REVERB_APP_KEY>
+
+Through Apache over SSL:
+  curl -s -o /dev/null -w "%{http_code}\n" https://socket.maksab.om/app/<REVERB_APP_KEY>
+
+WebSocket handshake through Apache (expect "HTTP/1.1 101 Switching Protocols"):
+  curl -i -N --max-time 5 \
+    -H "Connection: Upgrade" -H "Upgrade: websocket" \
+    -H "Sec-WebSocket-Version: 13" -H "Sec-WebSocket-Key: SGVsbG9Xb3JsZDEyMzQ1Ng==" \
+    "https://socket.maksab.om/app/<REVERB_APP_KEY>?protocol=7&client=js&version=8.4.0"
+
+Reading the results:
+  - 101, or any response from Reverb   -> working
+  - 503 / 502                          -> Reverb not running, or wrong port in the proxy
+  - Apache default page or cPanel 404  -> proxy include not loaded (STEP 4)
+  - SSL error                          -> AutoSSL not issued (STEP 2)
+
+
+STEP 8 — REPORT BACK
+--------------------
+Report to the user:
+  - Which steps ran, which were skipped, and why
+  - Output of: systemctl is-active reverb maksab-queue
+  - Result of the 101 handshake test
+  - Whether REVERB_APP_KEY was regenerated (do not print the secret)
+
+Then tell the user to do this in the admin panel
+(Settings > System configuration > WebSocket configuration):
+  Websocket url : wss://socket.maksab.om
+  Websocket port: 443
+  Toggle on, press Save, then restart the mobile apps.
+
+
+AFTER EACH DEPLOY
+-----------------
+  su - maksabom -s /bin/bash -c "cd /home/maksabom/v3.maksab.om && php artisan config:clear"
+  systemctl restart reverb maksab-queue
+
+NOTES
+-----
+- Port 6001 is NOT opened in the firewall. Only Apache talks to Reverb.
+- If socket.maksab.om goes through Cloudflare, the orange cloud is fine
+  (traffic is on 443). Make sure Cloudflare's WebSockets setting is on.
